@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FAFAF7" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Larder" />
+<title>Larder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="manifest" href='data:application/manifest+json,{"name":"Larder","short_name":"Larder","start_url":".","display":"standalone","background_color":"%23FAFAF7","theme_color":"%23FAFAF7","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22%3E%3Crect width=%22192%22 height=%22192%22 fill=%22%231A1A18%22/%3E%3Ctext x=%2296%22 y=%22124%22 text-anchor=%22middle%22 font-family=%22serif%22 font-size=%22120%22 font-weight=%22500%22 fill=%22%23FAFAF7%22 font-style=%22italic%22%3EL%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --bg-sunk: #F3F2EC;
+    --ink: #1A1A18;
+    --ink-soft: #4A4A45;
+    --ink-faint: #8A8A82;
+    --rule: #E5E3DA;
+    --rule-soft: #EFEDE5;
+    --accent: #C44536;
+    --accent-soft: #F1DAD5;
+    --have: #6B7F5C;
+    --have-soft: #E2E8D8;
+    --done: #B8B5A8;
+
+    --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+
+    --pad: 20px;
+    --radius: 2px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    font-feature-settings: "ss01", "cv11";
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+  /* ------- Layout ------- */
+  .app {
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* ------- Header ------- */
+  .header {
+    padding: 28px var(--pad) 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variation-settings: "opsz" 144;
+  }
+  .brand-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+  .header-actions { display: flex; gap: 4px; align-items: center; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-soft);
+    border-radius: var(--radius);
+  }
+  .icon-btn:hover { color: var(--ink); background: var(--bg-sunk); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ------- Mode bar ------- */
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px var(--pad);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+  .mode-toggles { display: flex; gap: 4px; }
+  .mode-toggle {
+    padding: 6px 10px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+    transition: all 0.15s;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mode-toggle:hover { border-color: var(--ink-faint); color: var(--ink); }
+  .mode-toggle.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .mode-toggle.pantry.active {
+    background: var(--have);
+    border-color: var(--have);
+  }
+  .trip-counter {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+  .trip-counter strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ------- Input area ------- */
+  .input-zone {
+    padding: 18px var(--pad);
+    border-bottom: 1px solid var(--rule);
+  }
+  .input-row {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+  .input-row:focus-within { border-color: var(--ink); }
+  .input-row input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 12px 14px;
+    outline: none;
+    font-size: 15px;
+  }
+  .input-row input::placeholder { color: var(--ink-faint); }
+  .input-row button.add {
+    padding: 0 18px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .input-row button.add:disabled { background: var(--ink-faint); cursor: not-allowed; }
+
+  .input-secondary {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .input-secondary button { color: var(--ink-faint); }
+  .input-secondary button:hover { color: var(--ink); }
+
+  /* ------- Paste modal ------- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(26, 26, 24, 0.4);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    animation: fadeIn 0.15s ease;
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--bg);
+    width: 100%;
+    max-width: 600px;
+    padding: 24px;
+    border-top: 4px solid var(--ink);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .modal-subtitle {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+  }
+  .modal textarea {
+    width: 100%;
+    min-height: 200px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    padding: 12px;
+    outline: none;
+    resize: vertical;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .modal textarea:focus { border-color: var(--ink); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .btn-ghost {
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn-solid {
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .btn-solid:hover { background: var(--ink-soft); }
+
+  /* ------- List ------- */
+  .list { flex: 1; padding: 8px 0 32px; }
+
+  .empty-state {
+    padding: 60px var(--pad);
+    text-align: center;
+    color: var(--ink-faint);
+  }
+  .empty-state .glyph {
+    font-family: var(--serif);
+    font-size: 56px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--rule);
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  .empty-state p {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin: 0;
+  }
+
+  .cat-section {
+    margin-top: 4px;
+  }
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 18px var(--pad) 8px;
+    gap: 12px;
+  }
+  .cat-name {
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    font-variation-settings: "opsz" 9;
+    text-transform: lowercase;
+  }
+  .cat-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .cat-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    padding: 11px var(--pad);
+    border-bottom: 1px solid var(--rule-soft);
+    gap: 12px;
+    transition: background 0.1s;
+    position: relative;
+  }
+  .row:hover { background: var(--bg-sunk); }
+  .row:hover .row-actions { opacity: 1; }
+
+  .check {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .check:hover { border-color: var(--ink); }
+  .check svg { width: 12px; height: 12px; opacity: 0; transition: opacity 0.15s; }
+  .row.got .check { background: var(--ink); border-color: var(--ink); }
+  .row.got .check svg { opacity: 1; color: var(--bg); }
+  .row.have .check { background: var(--have); border-color: var(--have); }
+  .row.have .check svg { opacity: 1; color: var(--bg); }
+
+  .row-body { flex: 1; min-width: 0; }
+  .row-name {
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .row-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+  .row.got .row-name { color: var(--done); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .row.have .row-name { color: var(--have); font-style: italic; }
+  .row.have .row-meta::before { content: "already have · "; color: var(--have); }
+
+  .row-qty {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+    padding: 2px 8px;
+    background: var(--bg-sunk);
+    border-radius: var(--radius);
+  }
+  .row.got .row-qty { color: var(--done); background: transparent; }
+
+  .row-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  @media (max-width: 640px) { .row-actions { opacity: 1; } }
+  .row-actions button {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-faint);
+    border-radius: var(--radius);
+  }
+  .row-actions button:hover { color: var(--accent); background: var(--accent-soft); }
+  .row-actions svg { width: 14px; height: 14px; }
+
+  /* Completed section */
+  .completed-section { margin-top: 32px; }
+  .completed-section .cat-header { padding-top: 24px; }
+  .completed-section .cat-name {
+    color: var(--ink-faint);
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ------- Footer / trip controls ------- */
+  .footer {
+    padding: 16px var(--pad) calc(20px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rule);
+    background: var(--bg);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    bottom: 0;
+  }
+  .footer-stats {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    min-width: 0;
+  }
+  .footer-stats strong {
+    font-weight: 500;
+    color: var(--ink);
+    font-feature-settings: "tnum";
+  }
+  .complete-trip {
+    padding: 10px 16px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .complete-trip:hover { background: #A8392B; }
+  .complete-trip:disabled { background: var(--ink-faint); cursor: not-allowed; opacity: 0.6; }
+
+  /* ------- Archive view ------- */
+  .archive {
+    padding: 8px var(--pad) 40px;
+  }
+  .archive-back {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    padding: 12px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .archive-back svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .archive-back:hover { color: var(--ink); }
+
+  .archive-list { margin-top: 8px; }
+  .archive-item {
+    padding: 16px 0;
+    border-top: 1px solid var(--rule);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .archive-item:hover .archive-date { color: var(--ink); }
+  .archive-date {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .archive-summary {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .archive-detail {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .archive-detail h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .archive-detail .meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+  }
+  .archive-detail ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .archive-detail li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .archive-detail li.skipped { color: var(--have); font-style: italic; }
+  .archive-detail li .cat-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ------- Toast ------- */
+  .toast {
+    position: fixed;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-radius: var(--radius);
+    z-index: 200;
+    animation: toastIn 0.2s ease, toastOut 0.2s ease 2.6s forwards;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translate(-50%, -10px); } }
+
+  /* spinner for AI categorization */
+  .row.pending .check {
+    border-style: dashed;
+    animation: spin 1.4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Subtle entrance for newly added rows */
+  .row.fresh { animation: rowIn 0.25s ease; }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hide elements when in alt view */
+  .full-view .completed-section { margin-top: 0; }
+  .full-view .completed-section .cat-name { /* let categories show normally in full view */ }
+
+  /* Trip complete confirmation */
+  .confirm-modal .modal {
+    max-width: 440px;
+    padding: 28px;
+  }
+  .confirm-modal .modal-body {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+
+<script>
+'use strict';
+
+// =====================================================================
+// CONFIG
+// =====================================================================
+const WORKER_URL = 'https://grocery-categorizer.minotfrye.workers.dev'; // placeholder, mirrors Brew Buddy pattern
+const AI_ENABLED = true; // flip off if Worker isn't deployed yet
+const AI_TIMEOUT_MS = 2500;
+const SCHEMA_VERSION = 1;
+
+// =====================================================================
+// STORAGE LAYER
+// Wraps localStorage so a Worker+KV swap later is a one-file change.
+// =====================================================================
+const Store = (() => {
+  const KEY = 'larder.v1';
+  const CACHE_KEY = 'larder.aiCache.v1';
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      const data = JSON.parse(raw);
+      if (data.schemaVersion !== SCHEMA_VERSION) return defaultState();
+      return data;
+    } catch (e) {
+      console.warn('Store load failed, resetting', e);
+      return defaultState();
+    }
+  }
+
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { console.warn('Store save failed', e); }
+  }
+
+  function defaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      currentTrip: newTrip(),
+      archive: [], // [{id, completedAt, name, items}]
+    };
+  }
+
+  function newTrip() {
+    return {
+      id: cryptoId(),
+      startedAt: Date.now(),
+      items: [], // {id, name, qty, category, state, addedAt}
+    };
+  }
+
+  function loadCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveCache(c) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); }
+    catch {}
+  }
+
+  return { load, save, loadCache, saveCache, newTrip };
+})();
+
+function cryptoId() {
+  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+// =====================================================================
+// CATEGORIES (display order matters: this is the section order in the UI)
+// =====================================================================
+const CATEGORY_ORDER = [
+  'produce',
+  'meat & seafood',
+  'dairy & eggs',
+  'bakery',
+  'pantry',
+  'condiments & spices',
+  'frozen',
+  'beverages',
+  'snacks',
+  'household',
+  'baby & care',
+  'other',
+];
+
+// =====================================================================
+// DICTIONARY (~220 common items mapped to categories)
+// Keys are normalized (lowercase, singularized).
+// =====================================================================
+const DICTIONARY = {
+  // produce
+  'apple': 'produce', 'banana': 'produce', 'orange': 'produce', 'lemon': 'produce', 'lime': 'produce',
+  'avocado': 'produce', 'tomato': 'produce', 'cherry tomato': 'produce', 'cucumber': 'produce',
+  'lettuce': 'produce', 'romaine': 'produce', 'spinach': 'produce', 'kale': 'produce', 'arugula': 'produce',
+  'carrot': 'produce', 'celery': 'produce', 'onion': 'produce', 'red onion': 'produce', 'shallot': 'produce',
+  'garlic': 'produce', 'ginger': 'produce', 'potato': 'produce', 'sweet potato': 'produce',
+  'broccoli': 'produce', 'cauliflower': 'produce', 'pepper': 'produce', 'bell pepper': 'produce',
+  'jalapeno': 'produce', 'mushroom': 'produce', 'zucchini': 'produce', 'squash': 'produce',
+  'asparagus': 'produce', 'green bean': 'produce', 'corn': 'produce', 'strawberry': 'produce',
+  'blueberry': 'produce', 'raspberry': 'produce', 'blackberry': 'produce', 'grape': 'produce',
+  'pineapple': 'produce', 'mango': 'produce', 'peach': 'produce', 'pear': 'produce', 'plum': 'produce',
+  'watermelon': 'produce', 'cantaloupe': 'produce', 'cilantro': 'produce', 'parsley': 'produce',
+  'basil': 'produce', 'mint': 'produce', 'rosemary': 'produce', 'thyme': 'produce', 'dill': 'produce',
+  'scallion': 'produce', 'green onion': 'produce', 'leek': 'produce', 'radish': 'produce',
+  'brussels sprout': 'produce', 'cabbage': 'produce', 'beet': 'produce', 'eggplant': 'produce',
+
+  // meat & seafood
+  'chicken': 'meat & seafood', 'chicken breast': 'meat & seafood', 'chicken thigh': 'meat & seafood',
+  'ground beef': 'meat & seafood', 'beef': 'meat & seafood', 'steak': 'meat & seafood',
+  'pork': 'meat & seafood', 'pork chop': 'meat & seafood', 'bacon': 'meat & seafood',
+  'sausage': 'meat & seafood', 'ground turkey': 'meat & seafood', 'turkey': 'meat & seafood',
+  'ham': 'meat & seafood', 'salami': 'meat & seafood', 'prosciutto': 'meat & seafood',
+  'salmon': 'meat & seafood', 'tuna': 'meat & seafood', 'shrimp': 'meat & seafood',
+  'cod': 'meat & seafood', 'tilapia': 'meat & seafood', 'scallop': 'meat & seafood',
+  'lamb': 'meat & seafood', 'lobster': 'meat & seafood', 'crab': 'meat & seafood',
+
+  // dairy & eggs
+  'milk': 'dairy & eggs', 'whole milk': 'dairy & eggs', 'skim milk': 'dairy & eggs',
+  'almond milk': 'dairy & eggs', 'oat milk': 'dairy & eggs', 'soy milk': 'dairy & eggs',
+  'heavy cream': 'dairy & eggs', 'half and half': 'dairy & eggs', 'butter': 'dairy & eggs',
+  'egg': 'dairy & eggs', 'yogurt': 'dairy & eggs', 'greek yogurt': 'dairy & eggs',
+  'cheese': 'dairy & eggs', 'cheddar': 'dairy & eggs', 'mozzarella': 'dairy & eggs',
+  'parmesan': 'dairy & eggs', 'feta': 'dairy & eggs', 'goat cheese': 'dairy & eggs',
+  'cream cheese': 'dairy & eggs', 'sour cream': 'dairy & eggs', 'ricotta': 'dairy & eggs',
+  'cottage cheese': 'dairy & eggs',
+
+  // bakery
+  'bread': 'bakery', 'sourdough': 'bakery', 'baguette': 'bakery', 'bagel': 'bakery',
+  'english muffin': 'bakery', 'tortilla': 'bakery', 'pita': 'bakery', 'croissant': 'bakery',
+  'muffin': 'bakery', 'donut': 'bakery', 'roll': 'bakery', 'bun': 'bakery',
+  'hamburger bun': 'bakery', 'hot dog bun': 'bakery',
+
+  // pantry
+  'flour': 'pantry', 'sugar': 'pantry', 'brown sugar': 'pantry', 'salt': 'pantry',
+  'baking powder': 'pantry', 'baking soda': 'pantry', 'yeast': 'pantry',
+  'rice': 'pantry', 'pasta': 'pantry', 'spaghetti': 'pantry', 'penne': 'pantry',
+  'oat': 'pantry', 'oatmeal': 'pantry', 'cereal': 'pantry', 'granola': 'pantry',
+  'bean': 'pantry', 'black bean': 'pantry', 'chickpea': 'pantry', 'lentil': 'pantry',
+  'canned tomato': 'pantry', 'tomato sauce': 'pantry', 'tomato paste': 'pantry',
+  'chicken broth': 'pantry', 'beef broth': 'pantry', 'vegetable broth': 'pantry',
+  'peanut butter': 'pantry', 'almond butter': 'pantry', 'honey': 'pantry',
+  'maple syrup': 'pantry', 'jam': 'pantry', 'jelly': 'pantry', 'tuna can': 'pantry',
+  'coconut milk': 'pantry',
+
+  // condiments & spices
+  'olive oil': 'condiments & spices', 'vegetable oil': 'condiments & spices', 'canola oil': 'condiments & spices',
+  'vinegar': 'condiments & spices', 'balsamic': 'condiments & spices', 'soy sauce': 'condiments & spices',
+  'hot sauce': 'condiments & spices', 'sriracha': 'condiments & spices', 'ketchup': 'condiments & spices',
+  'mustard': 'condiments & spices', 'mayo': 'condiments & spices', 'mayonnaise': 'condiments & spices',
+  'pepper': 'condiments & spices', 'black pepper': 'condiments & spices', 'cumin': 'condiments & spices',
+  'paprika': 'condiments & spices', 'cinnamon': 'condiments & spices', 'oregano': 'condiments & spices',
+  'chili powder': 'condiments & spices', 'garlic powder': 'condiments & spices', 'onion powder': 'condiments & spices',
+  'salsa': 'condiments & spices', 'pesto': 'condiments & spices', 'ranch': 'condiments & spices',
+
+  // frozen
+  'ice cream': 'frozen', 'frozen pizza': 'frozen', 'frozen vegetable': 'frozen',
+  'frozen berry': 'frozen', 'frozen fruit': 'frozen', 'ice': 'frozen',
+  'frozen waffle': 'frozen', 'frozen meal': 'frozen', 'pizza dough': 'frozen',
+
+  // beverages
+  'water': 'beverages', 'sparkling water': 'beverages', 'seltzer': 'beverages',
+  'coffee': 'beverages', 'tea': 'beverages', 'juice': 'beverages',
+  'orange juice': 'beverages', 'apple juice': 'beverages', 'soda': 'beverages',
+  'beer': 'beverages', 'wine': 'beverages', 'kombucha': 'beverages',
+  'lacroix': 'beverages',
+
+  // snacks
+  'chip': 'snacks', 'tortilla chip': 'snacks', 'pretzel': 'snacks', 'popcorn': 'snacks',
+  'cracker': 'snacks', 'cookie': 'snacks', 'chocolate': 'snacks', 'candy': 'snacks',
+  'nut': 'snacks', 'almond': 'snacks', 'cashew': 'snacks', 'walnut': 'snacks',
+  'pistachio': 'snacks', 'trail mix': 'snacks', 'granola bar': 'snacks', 'protein bar': 'snacks',
+
+  // household
+  'paper towel': 'household', 'toilet paper': 'household', 'tissue': 'household',
+  'napkin': 'household', 'dish soap': 'household', 'laundry detergent': 'household',
+  'sponge': 'household', 'trash bag': 'household', 'foil': 'household',
+  'plastic wrap': 'household', 'parchment paper': 'household', 'ziploc': 'household',
+  'paper plate': 'household', 'aluminum foil': 'household',
+
+  // baby & care
+  'diaper': 'baby & care', 'wipe': 'baby & care', 'baby food': 'baby & care',
+  'formula': 'baby & care', 'shampoo': 'baby & care', 'conditioner': 'baby & care',
+  'soap': 'baby & care', 'toothpaste': 'baby & care', 'deodorant': 'baby & care',
+  'lotion': 'baby & care', 'razor': 'baby & care', 'sunscreen': 'baby & care',
+};
+
+// =====================================================================
+// NORMALIZATION & SINGULARIZATION
+// =====================================================================
+function normalize(s) {
+  return s
+    .toLowerCase()
+    .trim()
+    .replace(/[.,;:!?'"`]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+// Simple singularization. Order matters.
+function singularize(word) {
+  if (!word) return word;
+  // multi-word: singularize last word
+  const parts = word.split(' ');
+  const last = parts[parts.length - 1];
+  parts[parts.length - 1] = singularizeOne(last);
+  return parts.join(' ');
+}
+
+function singularizeOne(w) {
+  if (w.length < 4) return w; // 'bus', 'gas' etc.
+  // common irregulars
+  const irregulars = {
+    'tomatoes': 'tomato', 'potatoes': 'potato', 'avocados': 'avocado',
+    'mangoes': 'mango', 'leaves': 'leaf', 'loaves': 'loaf', 'knives': 'knife',
+    'lives': 'life', 'wives': 'wife', 'children': 'child', 'feet': 'foot',
+    'teeth': 'tooth', 'mice': 'mouse', 'geese': 'goose', 'people': 'person',
+  };
+  if (irregulars[w]) return irregulars[w];
+  // unchanged plurals
+  if (['fish', 'sheep', 'deer', 'salmon', 'tuna', 'shrimp', 'pasta', 'broccoli', 'spinach'].includes(w)) return w;
+  // -ies -> -y (berries -> berry)
+  if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+  // -ves -> -f (loaves handled above)
+  // -ches, -shes, -xes, -sses -> drop 'es'
+  if (/(ches|shes|xes|sses)$/.test(w)) return w.slice(0, -2);
+  // basic -s
+  if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us')) return w.slice(0, -1);
+  return w;
+}
+
+function keyFor(name) {
+  return singularize(normalize(name));
+}
+
+// =====================================================================
+// CATEGORIZATION
+// 1. Dictionary lookup on normalized + singularized key
+// 2. Substring fallback (e.g. "honeycrisp apple" -> apple)
+// 3. AI fallback via Worker
+// =====================================================================
+async function categorize(name) {
+  const k = keyFor(name);
+  if (DICTIONARY[k]) return { category: DICTIONARY[k], source: 'dict' };
+
+  // substring match against dictionary keys (longest match wins)
+  let best = null;
+  for (const dictKey of Object.keys(DICTIONARY)) {
+    if (k.includes(dictKey) && (!best || dictKey.length > best.length)) {
+      best = dictKey;
+    }
+  }
+  if (best) return { category: DICTIONARY[best], source: 'dict-sub' };
+
+  // cache check
+  const cache = Store.loadCache();
+  if (cache[k]) return { category: cache[k], source: 'cache' };
+
+  // AI fallback
+  if (AI_ENABLED) {
+    try {
+      const cat = await aiCategorize(name);
+      if (cat && CATEGORY_ORDER.includes(cat)) {
+        cache[k] = cat;
+        Store.saveCache(cache);
+        return { category: cat, source: 'ai' };
+      }
+    } catch (e) {
+      console.warn('AI categorize failed for', name, e);
+    }
+  }
+
+  return { category: 'other', source: 'fallback' };
+}
+
+async function aiCategorize(name) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  try {
+    const res = await fetch(WORKER_URL + '/categorize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item: name, categories: CATEGORY_ORDER }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error('AI HTTP ' + res.status);
+    const data = await res.json();
+    return (data.category || '').toLowerCase().trim();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// =====================================================================
+// PARSE INPUT
+// Splits on newlines and commas. Pulls out quantities like "2 apples" or "apples x3".
+// Returns array of {name, qty}
+// =====================================================================
+function parseInput(text) {
+  if (!text) return [];
+  const lines = text.split(/[\n;]+/).flatMap(line => {
+    // only split on commas if line has no other structure hints
+    if (/[\n;]/.test(line)) return [line];
+    return line.split(/,(?!\s*\d)/);
+  });
+
+  const out = [];
+  for (let raw of lines) {
+    // Strip bullets and "1." / "1)" list markers, but NOT bare leading numbers (qty prefix)
+    raw = raw.trim()
+      .replace(/^[-•*]\s+/, '')
+      .replace(/^\d+[\.\)]\s+/, '');
+    if (!raw) continue;
+
+    let qty = null;
+    let name = raw;
+
+    // "2 apples" or "2x apples"
+    const m1 = raw.match(/^(\d+(?:\.\d+)?)\s*x?\s+(.+)$/i);
+    // "apples x 2" or "apples x2"
+    const m2 = raw.match(/^(.+?)\s+x\s*(\d+(?:\.\d+)?)$/i);
+    // "apples (2)"
+    const m3 = raw.match(/^(.+?)\s*\((\d+(?:\.\d+)?)\)$/);
+
+    if (m1 && !/^(a|an|the)$/i.test(m1[2].split(' ')[0])) {
+      qty = parseFloat(m1[1]);
+      name = m1[2];
+    } else if (m2) {
+      name = m2[1];
+      qty = parseFloat(m2[2]);
+    } else if (m3) {
+      name = m3[1];
+      qty = parseFloat(m3[2]);
+    }
+
+    name = name.trim();
+    if (name) out.push({ name, qty });
+  }
+  return out;
+}
+
+// =====================================================================
+// APP STATE & ACTIONS
+// =====================================================================
+let state = Store.load();
+let view = 'shopping'; // shopping | full | archive | archive-detail
+let pantryMode = false;
+let archiveDetailId = null;
+
+function commit() {
+  Store.save(state);
+  render();
+}
+
+function findItemKey(items, name) {
+  const k = keyFor(name);
+  return items.findIndex(it => keyFor(it.name) === k);
+}
+
+async function addItems(rawText) {
+  const parsed = parseInput(rawText);
+  if (!parsed.length) return;
+
+  const items = state.currentTrip.items;
+  const toCategorize = [];
+
+  for (const { name, qty } of parsed) {
+    const idx = findItemKey(items, name);
+    if (idx >= 0) {
+      // merge
+      const existing = items[idx];
+      if (qty != null) {
+        existing.qty = (existing.qty || 1) + qty;
+      } else {
+        existing.qty = (existing.qty || 1) + 1;
+      }
+      // if it was deleted or got, reset to needed
+      if (existing.state !== 'needed') {
+        existing.state = pantryMode ? 'have' : 'needed';
+      }
+    } else {
+      const item = {
+        id: cryptoId(),
+        name: name,
+        qty: qty,
+        category: null, // null = pending
+        state: pantryMode ? 'have' : 'needed',
+        addedAt: Date.now(),
+        pending: true,
+      };
+      items.push(item);
+      toCategorize.push(item);
+    }
+  }
+  commit();
+
+  // Synchronous-feeling: categorize sequentially but render after each
+  for (const item of toCategorize) {
+    const { category } = await categorize(item.name);
+    item.category = category;
+    item.pending = false;
+    commit();
+  }
+}
+
+function toggleItem(id) {
+  const it = state.currentTrip.items.find(x => x.id === id);
+  if (!it) return;
+  if (pantryMode) {
+    it.state = it.state === 'have' ? 'needed' : 'have';
+  } else {
+    if (it.state === 'got') it.state = 'needed';
+    else if (it.state === 'have') it.state = 'needed';
+    else it.state = 'got';
+  }
+  commit();
+}
+
+function deleteItem(id) {
+  state.currentTrip.items = state.currentTrip.items.filter(x => x.id !== id);
+  commit();
+}
+
+function completeTrip() {
+  const trip = state.currentTrip;
+  if (!trip.items.length) {
+    toast('nothing to complete');
+    return;
+  }
+  state.archive.unshift({
+    id: trip.id,
+    startedAt: trip.startedAt,
+    completedAt: Date.now(),
+    items: trip.items.filter(it => it.state !== 'have'), // wipe "already have" per spec
+    skipped: trip.items.filter(it => it.state === 'have').map(it => it.name),
+  });
+  state.currentTrip = Store.newTrip();
+  view = 'shopping';
+  pantryMode = false;
+  commit();
+  toast('trip archived');
+}
+
+// =====================================================================
+// RENDER
+// =====================================================================
+const icons = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+  paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+};
+
+function el(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstChild;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.classList.toggle('full-view', view === 'full');
+
+  if (view === 'archive') {
+    app.appendChild(renderArchive());
+    return;
+  }
+  if (view === 'archive-detail') {
+    app.appendChild(renderArchiveDetail());
+    return;
+  }
+
+  app.appendChild(renderHeader());
+  app.appendChild(renderModeBar());
+  app.appendChild(renderInput());
+  app.appendChild(renderList());
+  app.appendChild(renderFooter());
+}
+
+function renderHeader() {
+  const itemCount = state.currentTrip.items.length;
+  const header = el(`
+    <header class="header">
+      <div>
+        <div class="brand">Larder</div>
+        <div class="brand-meta">grocery list · ${itemCount} item${itemCount === 1 ? '' : 's'}</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" data-action="archive" title="Archive">${icons.archive}</button>
+      </div>
+    </header>
+  `);
+  header.querySelector('[data-action="archive"]').onclick = () => { view = 'archive'; render(); };
+  return header;
+}
+
+function renderModeBar() {
+  const bar = el(`
+    <div class="mode-bar">
+      <div class="mode-toggles">
+        <button class="mode-toggle ${view === 'shopping' ? 'active' : ''}" data-view="shopping">Shopping</button>
+        <button class="mode-toggle ${view === 'full' ? 'active' : ''}" data-view="full">Full list</button>
+        <button class="mode-toggle pantry ${pantryMode ? 'active' : ''}" data-pantry>Pantry check</button>
+      </div>
+    </div>
+  `);
+  bar.querySelectorAll('[data-view]').forEach(btn => {
+    btn.onclick = () => { view = btn.dataset.view; render(); };
+  });
+  bar.querySelector('[data-pantry]').onclick = () => { pantryMode = !pantryMode; render(); };
+  return bar;
+}
+
+function renderInput() {
+  const wrap = el(`
+    <div class="input-zone">
+      <div class="input-row">
+        <input id="item-input" type="text" placeholder="${pantryMode ? 'mark something you already have...' : 'add an item...'}" autocomplete="off" />
+        <button class="add" id="item-add">Add</button>
+      </div>
+      <div class="input-secondary">
+        <button id="paste-open">Paste a list</button>
+      </div>
+    </div>
+  `);
+  const input = wrap.querySelector('#item-input');
+  const addBtn = wrap.querySelector('#item-add');
+  const doAdd = () => {
+    const v = input.value.trim();
+    if (!v) return;
+    input.value = '';
+    addItems(v);
+    // refocus
+    setTimeout(() => {
+      const i2 = document.getElementById('item-input');
+      if (i2) i2.focus();
+    }, 0);
+  };
+  addBtn.onclick = doAdd;
+  input.onkeydown = (e) => { if (e.key === 'Enter') doAdd(); };
+  wrap.querySelector('#paste-open').onclick = openPasteModal;
+  return wrap;
+}
+
+function renderList() {
+  const list = el('<div class="list"></div>');
+  const items = state.currentTrip.items;
+
+  if (!items.length) {
+    list.appendChild(el(`
+      <div class="empty-state">
+        <div class="glyph">·</div>
+        <p>empty larder</p>
+      </div>
+    `));
+    return list;
+  }
+
+  // partition
+  let active, completed;
+  if (view === 'full') {
+    active = items;
+    completed = [];
+  } else {
+    active = items.filter(it => it.state !== 'got');
+    completed = items.filter(it => it.state === 'got');
+  }
+
+  // group active by category in CATEGORY_ORDER, then unknowns
+  const groups = {};
+  for (const it of active) {
+    const cat = it.category || 'other';
+    (groups[cat] = groups[cat] || []).push(it);
+  }
+  for (const cat of CATEGORY_ORDER) {
+    if (!groups[cat]) continue;
+    list.appendChild(renderCategorySection(cat, groups[cat]));
+  }
+  // any orphans not in CATEGORY_ORDER (defensive)
+  for (const cat of Object.keys(groups)) {
+    if (CATEGORY_ORDER.includes(cat)) continue;
+    list.appendChild(renderCategorySection(cat, groups[cat]));
+  }
+
+  if (completed.length) {
+    const sec = el(`
+      <div class="completed-section">
+        <div class="cat-header">
+          <div class="cat-name">In the cart</div>
+          <div class="cat-rule"></div>
+          <div class="cat-count">${completed.length}</div>
+        </div>
+      </div>
+    `);
+    for (const it of completed) sec.appendChild(renderRow(it));
+    list.appendChild(sec);
+  }
+
+  return list;
+}
+
+function renderCategorySection(cat, items) {
+  const sec = el(`
+    <div class="cat-section">
+      <div class="cat-header">
+        <div class="cat-name">${escapeHtml(cat)}</div>
+        <div class="cat-rule"></div>
+        <div class="cat-count">${items.length}</div>
+      </div>
+    </div>
+  `);
+  for (const it of items) sec.appendChild(renderRow(it));
+  return sec;
+}
+
+function renderRow(it) {
+  const stateClass = it.state === 'got' ? 'got' : it.state === 'have' ? 'have' : '';
+  const pendingClass = it.pending ? 'pending' : '';
+  const qty = it.qty && it.qty !== 1 ? `<span class="row-qty">× ${formatQty(it.qty)}</span>` : '';
+  const metaBits = [];
+  if (it.pending) metaBits.push('sorting...');
+  const meta = metaBits.length ? `<div class="row-meta">${escapeHtml(metaBits.join(' · '))}</div>` : '';
+
+  const row = el(`
+    <div class="row ${stateClass} ${pendingClass}" data-id="${it.id}">
+      <div class="check">${icons.check}</div>
+      <div class="row-body">
+        <div class="row-name">${escapeHtml(it.name)}</div>
+        ${meta}
+      </div>
+      ${qty}
+      <div class="row-actions">
+        <button data-delete title="Remove">${icons.trash}</button>
+      </div>
+    </div>
+  `);
+  row.querySelector('.check').onclick = () => toggleItem(it.id);
+  row.querySelector('[data-delete]').onclick = (e) => { e.stopPropagation(); deleteItem(it.id); };
+  return row;
+}
+
+function formatQty(n) {
+  if (Number.isInteger(n)) return String(n);
+  return n.toFixed(1);
+}
+
+function renderFooter() {
+  const items = state.currentTrip.items;
+  const needed = items.filter(it => it.state === 'needed').length;
+  const got = items.filter(it => it.state === 'got').length;
+  const have = items.filter(it => it.state === 'have').length;
+
+  const footer = el(`
+    <footer class="footer">
+      <div class="footer-stats">
+        <strong>${needed}</strong> to get · <strong>${got}</strong> in cart${have ? ` · <strong>${have}</strong> have` : ''}
+      </div>
+      <button class="complete-trip" ${items.length === 0 ? 'disabled' : ''}>Complete trip</button>
+    </footer>
+  `);
+  footer.querySelector('.complete-trip').onclick = confirmCompleteTrip;
+  return footer;
+}
+
+// =====================================================================
+// PASTE MODAL
+// =====================================================================
+function openPasteModal() {
+  const backdrop = el(`
+    <div class="modal-backdrop">
+      <div class="modal">
+        <h2 class="modal-title">Paste your list</h2>
+        <div class="modal-subtitle">one item per line · commas also work · "2 apples" sets quantity</div>
+        <textarea id="paste-area" placeholder="2 lemons&#10;sourdough&#10;chicken thighs&#10;greek yogurt"></textarea>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="paste-cancel">Cancel</button>
+          <button class="btn-solid" id="paste-confirm">Add items</button>
+        </div>
+      </div>
+    </div>
+  `);
+  const close = () => backdrop.remove();
+  backdrop.onclick = (e) => { if (e.target === backdrop) close(); };
+  backdrop.querySelector('#paste-cancel').onclick = close;
+  backdrop.querySelector('#paste-confirm').onclick = () => {
+    const v = backdrop.querySelector('#paste-area').value;
+    close();
+    addItems(v);
+  };
+  document.body.appendChild(backdrop);
+  setTimeout(() => backdrop.querySelector('#paste-area').focus(), 50);
+}
+
+// =====================================================================
+// COMPLETE TRIP CONFIRMATION
+// =====================================================================
+function confirmCompleteTrip() {
+  const items = state.currentTrip.items;
+  const remaining = items.filter(it => it.state === 'needed').length;
+  const have = items.filter(it => it.state === 'have').length;
+  const got = items.filter(it => it.state === 'got').length;
+
+  const summary = [];
+  summary.push(`${got} item${got === 1 ? '' : 's'} purchased`);
+  if (remaining) summary.push(`${remaining} still needed`);
+  if (have) summary.push(`${have} already in the pantry`);
+
+  const backdrop = el(`
+    <div class="modal-backdrop confirm-modal">
+      <div class="modal">
+        <h2 class="modal-title">Complete this trip?</h2>
+        <div class="modal-subtitle">archive and start fresh</div>
+        <p class="modal-body">${summary.join(' · ')}.${remaining ? ' Items still needed will not carry over.' : ''}</p>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="ct-cancel">Cancel</button>
+          <button class="btn-solid" id="ct-confirm">Archive trip</button>
+        </div>
+      </div>
+    </div>
+  `);
+  const close = () => backdrop.remove();
+  backdrop.onclick = (e) => { if (e.target === backdrop) close(); };
+  backdrop.querySelector('#ct-cancel').onclick = close;
+  backdrop.querySelector('#ct-confirm').onclick = () => { close(); completeTrip(); };
+  document.body.appendChild(backdrop);
+}
+
+// =====================================================================
+// ARCHIVE VIEWS
+// =====================================================================
+function renderArchive() {
+  const wrap = el(`
+    <div class="archive">
+      <button class="archive-back" data-back>${icons.arrow}<span>Back to list</span></button>
+      <div>
+        <div class="brand" style="margin-top: 8px;">Archive</div>
+        <div class="brand-meta">${state.archive.length} past trip${state.archive.length === 1 ? '' : 's'}</div>
+      </div>
+      <div class="archive-list"></div>
+    </div>
+  `);
+  wrap.querySelector('[data-back]').onclick = () => { view = 'shopping'; render(); };
+  const listEl = wrap.querySelector('.archive-list');
+
+  if (!state.archive.length) {
+    listEl.appendChild(el(`
+      <div class="empty-state">
+        <div class="glyph">·</div>
+        <p>no trips archived yet</p>
+      </div>
+    `));
+    return wrap;
+  }
+
+  for (const trip of state.archive) {
+    const total = trip.items.length;
+    const skipped = (trip.skipped || []).length;
+    const item = el(`
+      <div class="archive-item">
+        <div>
+          <div class="archive-date">${formatDate(trip.completedAt)}</div>
+          <div style="font-family: var(--mono); font-size: 10px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px;">${formatTime(trip.completedAt)}</div>
+        </div>
+        <div class="archive-summary">${total} purchased${skipped ? ` · ${skipped} skipped` : ''}</div>
+      </div>
+    `);
+    item.onclick = () => { archiveDetailId = trip.id; view = 'archive-detail'; render(); };
+    listEl.appendChild(item);
+  }
+  return wrap;
+}
+
+function renderArchiveDetail() {
+  const trip = state.archive.find(t => t.id === archiveDetailId);
+  if (!trip) { view = 'archive'; render(); return el('<div></div>'); }
+
+  const wrap = el(`
+    <div class="archive">
+      <button class="archive-back" data-back>${icons.arrow}<span>All trips</span></button>
+      <div class="archive-detail">
+        <h3>${formatDate(trip.completedAt)}</h3>
+        <div class="meta">${formatTime(trip.completedAt)} · ${trip.items.length} purchased${trip.skipped && trip.skipped.length ? ` · ${trip.skipped.length} skipped` : ''}</div>
+        <ul id="archive-items"></ul>
+      </div>
+    </div>
+  `);
+  wrap.querySelector('[data-back]').onclick = () => { view = 'archive'; render(); };
+  const ul = wrap.querySelector('#archive-items');
+
+  // group items by category
+  const byCat = {};
+  for (const it of trip.items) {
+    (byCat[it.category || 'other'] = byCat[it.category || 'other'] || []).push(it);
+  }
+  for (const cat of CATEGORY_ORDER) {
+    if (!byCat[cat]) continue;
+    for (const it of byCat[cat]) {
+      ul.appendChild(el(`
+        <li>
+          <span>${escapeHtml(it.name)}${it.qty && it.qty !== 1 ? ` × ${formatQty(it.qty)}` : ''}</span>
+          <span class="cat-tag">${escapeHtml(cat)}</span>
+        </li>
+      `));
+    }
+  }
+  if (trip.skipped && trip.skipped.length) {
+    for (const name of trip.skipped) {
+      ul.appendChild(el(`
+        <li class="skipped">
+          <span>${escapeHtml(name)}</span>
+          <span class="cat-tag">already had</span>
+        </li>
+      `));
+    }
+  }
+
+  return wrap;
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+// =====================================================================
+// TOAST
+// =====================================================================
+function toast(msg) {
+  const t = el(`<div class="toast">${escapeHtml(msg)}</div>`);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2900);
+}
+
+// =====================================================================
+// BOOT
+// =====================================================================
+render();
+
+// Register a tiny inline service worker for installability
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => self.clients.claim());
+    self.addEventListener('fetch', e => {});
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(() => {});
+}
+</script>
+</body>
+</html>
