@@ -1,8 +1,0 @@
-name = "grocery-categorizer"
-main = "src/index.js"
-compatibility_date = "2025-01-15"
-
-# Uncomment and set after Phase 1 (GitHub Pages deploy) to lock CORS to your site.
-# Without this, the worker accepts requests from any origin.
-# [vars]
-# ALLOWED_ORIGIN = "https://minotfrye-blip.github.io"
